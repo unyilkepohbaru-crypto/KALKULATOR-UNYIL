@@ -45,6 +45,6 @@
 </g>
 <!-- title plate -->
 <path d="M35 421 Q256 386 477 421 L477 488 H35 Z" fill="#061f69" stroke="#74eaff" stroke-width="6"/>
-<text x="256" y="454" font-family="Arial,sans-serif" font-size="43" font-weight="900" text-anchor="middle" fill="#fff" stroke="#08256b" stroke-width="5" paint-order="stroke">UNYIL</text>
-<text x="256" y="484" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="url(#gold)" stroke="#08256b" stroke-width="3" paint-order="stroke">KALKULATOR</text>
+<text x="256" y="450" font-family="Arial,sans-serif" font-size="28" font-weight="900" text-anchor="middle" fill="#fff" stroke="#08256b" stroke-width="4" paint-order="stroke">KALKULATOR</text>
+<text x="256" y="483" font-family="Arial,sans-serif" font-size="30" font-weight="900" text-anchor="middle" fill="url(#gold)" stroke="#08256b" stroke-width="4" paint-order="stroke">UNYIL</text>
 </svg>
