@@ -2,6 +2,7 @@ package com.unyil.kalkulator;
 
 import android.content.Intent;
 import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.Settings;
 import android.content.Context;
@@ -36,7 +37,7 @@ public class PrinterBridgePlugin extends Plugin {
                 return;
             }
             String jobName = "Struk Kalkulator Unyil";
-            android.webkit.PrintDocumentAdapter adapter =
+            PrintDocumentAdapter adapter =
                 getBridge().getWebView().createPrintDocumentAdapter(jobName);
             PrintAttributes attributes = new PrintAttributes.Builder()
                 .setMediaSize(PrintAttributes.MediaSize.UNKNOWN_PORTRAIT)
