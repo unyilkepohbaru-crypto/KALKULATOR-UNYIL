@@ -14,14 +14,14 @@ button{border:0;border-radius:14px;min-height:65px;background:#edf2f8;color:#183
 button:active{filter:brightness(.94);transform:scale(.98)}.operator{background:#dceaff;color:#15549a}.equal{background:#1459a5;color:#fff}.utility{background:#ffeded;color:#a33333}
 .extras{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.extras button{min-height:55px;font-size:15px;padding:8px}.connect{background:#e1f4eb;color:#146b49}.print{background:#123b70;color:white}
 .status{text-align:center;font-size:12px;color:#64788f;margin:10px 0 0;min-height:17px}
-#receipt{display:none}
+#receipt{display:none;background:#fff;color:#000;font:14px monospace;width:min(100%,440px);margin:14px auto;padding:16px;border:1px solid #d5dce5;border-radius:12px}#receiptLogo{display:none;max-width:110px;max-height:80px;object-fit:contain;margin:0 auto 8px}#receiptShopName{text-align:center;font-size:18px;font-weight:bold;margin:0 0 6px}#previewActions{display:none;max-width:440px;margin:0 auto;gap:10px}#previewActions button{flex:1;min-height:50px;font-size:15px}#backEdit{background:#e6edf5;color:#183a5c}#confirmPrint{background:#123b70;color:white}
 .receipt-settings{margin-top:14px;padding:12px;background:#f7faff;border:1px solid #dce5ef;border-radius:14px}
 .receipt-settings summary{font-weight:700;cursor:pointer;color:#123b70}
 .receipt-settings label{display:block;font-size:13px;margin-top:10px}
 .receipt-settings input{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd7e5;border-radius:8px;font-size:15px}
 .receipt-settings button{width:100%;min-height:46px;margin-top:10px;background:#1459a5;color:white;font-size:14px}
 @media(max-width:380px){body{padding:9px}.calc{padding:11px}.keys{gap:7px}button{min-height:59px}}
-@media print{body{background:#fff;padding:0}.app{display:none}#receipt{display:block!important;color:#000;font:14px monospace;width:100%;padding:8px}#receipt h2{text-align:center;font-size:17px;margin:0 0 5px}#receipt .center{text-align:center}#receipt .line{border-top:1px dashed #000;margin:8px 0}#receipt .entry{display:flex;justify-content:space-between;gap:8px;margin:5px 0}#receipt .grand{font-weight:bold;font-size:16px}}
+@media print{body{background:#fff;padding:0}.app,#previewActions{display:none!important}#receipt{display:block!important;width:100%;max-width:none;margin:0;border:0;border-radius:0;color:#000;font:14px monospace;width:100%;padding:8px}#receipt h2{text-align:center;font-size:17px;margin:0 0 5px}#receipt .center{text-align:center}#receipt .line{border-top:1px dashed #000;margin:8px 0}#receipt .entry{display:flex;justify-content:space-between;gap:8px;margin:5px 0}#receipt .grand{font-weight:bold;font-size:16px}}
 </style>
 </head>
 <body>
@@ -53,12 +53,13 @@ button:active{filter:brightness(.94);transform:scale(.98)}.operator{background:#
  </section>
 </div>
 <section id="receipt">
- <h2>KALKULATOR UNYIL</h2><div class="center">STRUK PERHITUNGAN</div>
+ <img id="receiptLogo" alt="Logo toko"><div id="receiptShopName">Nama Toko</div><div class="center">STRUK PERHITUNGAN</div>
  <div class="center" id="receiptDate"></div><div class="line"></div>
  <div id="receiptRows"></div><div class="line"></div>
  <div class="entry grand"><span>HASIL AKHIR</span><span id="receiptTotal"></span></div>
  <div class="line"></div><div class="center" id="receiptThanks">Terima kasih sudah berbelanja</div>
 </section>
+<div id="previewActions"><button id="backEdit" type="button">KEMBALI</button><button id="confirmPrint" type="button">🖨 CETAK SEKARANG</button></div>
 <script>
 const resultEl=document.getElementById('result'),formulaEl=document.getElementById('formula'),statusEl=document.getElementById('status');
 let current='0',stored=null,operator=null,waiting=false,history=[],lastResult=0;
@@ -77,10 +78,13 @@ document.addEventListener('keydown',e=>{if(/[0-9.]/.test(e.key)&&e.key.length===
 async function nativePlugin(){return window.Capacitor?.Plugins?.PrinterBridge||null}
 document.getElementById('connectBtn').onclick=async()=>{const p=await nativePlugin();if(p?.openPrintSettings){try{await p.openPrintSettings();statusEl.textContent='Pilih dan aktifkan printer di pengaturan Android.'}catch(e){statusEl.textContent='Pengaturan printer tidak dapat dibuka.'}}else{statusEl.textContent='Buka Pengaturan HP → Koneksi/Printer, lalu aktifkan layanan printer.';window.open('intent:#Intent;action=android.settings.PRINT_SETTINGS;end','_self')}};
 function getReceiptSettings(){try{return JSON.parse(localStorage.getItem('kalkulatorUnyilReceiptSettings')||'{}')}catch(e){return {}}}
-function applyReceiptSettings(){const x=getReceiptSettings();document.getElementById('shopName').value=x.name||'';document.getElementById('shopThanks').value=x.thanks||'Terima kasih sudah berbelanja';document.getElementById('receiptShopName').textContent=x.name||'Nama Toko';document.getElementById('receiptThanks').textContent=x.thanks||'Terima kasih sudah berbelanja';const img=document.getElementById('receiptLogo'),prev=document.getElementById('logoPreview');if(x.logo){img.src=x.logo;img.style.display='block';prev.src=x.logo;prev.style.display='block'}else{img.style.display='none';prev.style.display='none'}}
+function applyReceiptSettings(){const x=getReceiptSettings();document.getElementById('shopName').value=x.name||'';document.getElementById('shopThanks').value=x.thanks||'Terima kasih sudah berbelanja';document.getElementById('receiptShopName').textContent=x.name||'Nama Toko';document.getElementById('receiptThanks').textContent=x.thanks||'Terima kasih sudah berbelanja';const img=document.getElementById('receiptLogo'),prev=document.getElementById('logoPreview');if(x.logo){img.src=x.logo;img.style.display='block';prev.src=x.logo;prev.style.display='block'}else{img.removeAttribute('src');img.style.display='none';prev.style.display='none'}}
 document.getElementById('shopLogo').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>2*1024*1024){alert('Ukuran logo maksimal 2 MB.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const x=getReceiptSettings();x.logo=reader.result;localStorage.setItem('kalkulatorUnyilReceiptSettings',JSON.stringify(x));applyReceiptSettings()};reader.readAsDataURL(file)});
 document.getElementById('saveReceiptSettings').onclick=()=>{const x=getReceiptSettings();x.name=document.getElementById('shopName').value.trim();x.thanks=document.getElementById('shopThanks').value.trim()||'Terima kasih sudah berbelanja';localStorage.setItem('kalkulatorUnyilReceiptSettings',JSON.stringify(x));applyReceiptSettings();statusEl.textContent='Pengaturan struk berhasil disimpan.'};
-document.getElementById('printBtn').onclick=async()=>{if(!history.length){const v=Number(current);if(!Number.isFinite(v)||v===0){alert('Belum ada hasil perhitungan untuk dicetak.');return}history.push({line:'Hasil = '+fmt(v),result:v})}document.getElementById('receiptDate').textContent=new Date().toLocaleString('id-ID');document.getElementById('receiptRows').innerHTML='';history.forEach(x=>{const d=document.createElement('div');d.className='entry';const a=document.createElement('span');a.textContent=x.line;document.getElementById('receiptRows').append(d);d.append(a)});document.getElementById('receiptTotal').textContent=fmt(history[history.length-1].result);applyReceiptSettings();const p=await nativePlugin();if(p?.printReceipt){try{await p.printReceipt();}catch(e){statusEl.textContent='Gagal membuka cetak: '+(e.message||e)}}else{window.print()}};
+function buildReceiptPreview(){document.getElementById('receiptDate').textContent=new Date().toLocaleString('id-ID');const rows=document.getElementById('receiptRows');rows.innerHTML='';history.forEach(x=>{const d=document.createElement('div');d.className='entry';const a=document.createElement('span');a.textContent=x.line;d.append(a);rows.append(d)});document.getElementById('receiptTotal').textContent=fmt(history[history.length-1].result);applyReceiptSettings();document.getElementById('receipt').style.display='block';document.getElementById('previewActions').style.display='flex';document.querySelector('.app').style.display='none';window.scrollTo(0,0)}
+document.getElementById('printBtn').onclick=()=>{if(!history.length){const v=Number(current);if(!Number.isFinite(v)||v===0){alert('Belum ada hasil perhitungan untuk dicetak.');return}history.push({line:'Hasil = '+fmt(v),result:v})}buildReceiptPreview()};
+document.getElementById('backEdit').onclick=()=>{document.getElementById('receipt').style.display='none';document.getElementById('previewActions').style.display='none';document.querySelector('.app').style.display='block'};
+document.getElementById('confirmPrint').onclick=async()=>{const p=await nativePlugin();if(p?.printReceipt){try{await p.printReceipt();}catch(e){statusEl.textContent='Gagal membuka cetak: '+(e.message||e)}}else{window.print()}};
 applyReceiptSettings();
 show();
 </script>
