@@ -33,19 +33,18 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
-      - name: Generate Android launcher icon
+      - name: Generate Android launcher icon from supplied image
         run: |
-          python -m pip install --quiet pillow cairosvg
+          python -m pip install --quiet pillow
           python - <<'PY'
-          import os, cairosvg
+          import os
           from PIL import Image
-          cairosvg.svg2png(url='assets/kalkulator-unyil-icon.svg', write_to='/tmp/unyil-icon.png', output_width=1024, output_height=1024)
-          source = Image.open('/tmp/unyil-icon.png').convert('RGBA')
+          source = Image.open('assets/kalkulator-unyil-icon.jpg').convert('RGB')
           sizes = {'mdpi':48, 'hdpi':72, 'xhdpi':96, 'xxhdpi':144, 'xxxhdpi':192}
           for density, size in sizes.items():
               folder = f'android/app/src/main/res/mipmap-{density}'
               os.makedirs(folder, exist_ok=True)
-              icon = source.resize((size,size), Image.Resampling.LANCZOS)
+              icon = source.resize((size,size), Image.Resampling.LANCZOS).convert('RGBA')
               icon.save(f'{folder}/ic_launcher.png', optimize=True)
               icon.save(f'{folder}/ic_launcher_round.png', optimize=True)
           adaptive = 'android/app/src/main/res/mipmap-anydpi-v26'
