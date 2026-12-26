@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b70"><title>Kalkulator Unyil</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172b4d;background:#eef3f9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px}
+header{max-width:1100px;margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(22px,4vw,32px);margin:0;color:#123b70}.sub{color:#60738d;font-size:13px}
+main{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:16px}
+.panel{background:white;border:1px solid #dce5f0;border-radius:18px;padding:16px;box-shadow:0 5px 20px #1c3c6410}
+.display{background:#f4f7fb;border-radius:13px;padding:14px;text-align:right;margin-bottom:12px;min-height:94px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#expression{font-size:14px;color:#71829a;min-height:21px;overflow-wrap:anywhere}#screen{font-size:clamp(28px,5vw,38px);font-weight:750;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+button{border:0;border-radius:12px;min-height:56px;font-size:20px;font-weight:650;background:#edf2f8;color:#19385e;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}button.op{background:#dceaff;color:#124c91}button.eq{background:#1459a5;color:white}button.danger{background:#ffeded;color:#a22}button.add{background:#14845b;color:white;font-size:16px}
+.wide{grid-column:span 2}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.section-title h2{font-size:20px;margin:0;color:#123b70}
+#items{list-style:none;padding:0;margin:0;min-height:180px;max-height:48vh;overflow:auto}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #edf1f6}
+.item-name{min-width:0;overflow-wrap:anywhere}.item-price{font-weight:700;white-space:nowrap}.remove{min-height:32px;width:34px;font-size:15px;background:#fff0f0;color:#a22}
+.empty{color:#8a98aa;text-align:center;padding:50px 8px}
+.total{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed #dce5f0;padding-top:15px;margin-top:10px;font-weight:700}
+.total strong{font-size:25px;color:#1459a5}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.actions button{min-height:52px;font-size:16px}.print{background:#123b70;color:white}.clear{background:#fff0f0;color:#a22}
+.hint{font-size:12px;color:#71829a;margin:12px 0 0;line-height:1.5}
+@media(max-width:720px){body{padding:12px}main{grid-template-columns:1fr}.panel{padding:13px}#items{max-height:32vh}.keys{gap:7px}button{min-height:54px}}
+@media print{body{background:white;padding:0;color:#000}header,.calculator,.actions,.hint,.remove{display:none!important}main{display:block;max-width:none}.panel{border:0;box-shadow:none;padding:0}#items{max-height:none;overflow:visible}.section-title h2{color:#000}.total{color:#000}.total strong{color:#000}.item{border-bottom:1px dashed #aaa;padding:7px 0}}
+</style>
+</head>
+<body>
+<header><div><h1>🧮 KALKULATOR UNYIL</h1><div class="sub">Kalkulator digital • Catatan belanja • Cetak mandiri</div></div></header>
+<main>
+<section class="panel calculator">
+<div class="display"><div id="expression"></div><div id="screen" aria-live="polite">0</div></div>
+<div class="keys">
+<button class="danger" data-action="clear">AC</button><button data-action="back">⌫</button><button class="op" data-value="%">%</button><button class="op" data-value="÷">÷</button>
+<button data-value="7">7</button><button data-value="8">8</button><button data-value="9">9</button><button class="op" data-value="×">×</button>
+<button data-value="4">4</button><button data-value="5">5</button><button data-value="6">6</button><button class="op" data-value="−">−</button>
+<button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button class="op" data-value="+">+</button>
+<button data-value="00">00</button><button data-value="0">0</button><button data-value="." >.</button><button class="eq" data-action="equals">=</button>
+<button class="add wide" data-action="add">＋ TAMBAH KE BELANJA</button><button class="wide" data-action="clear">BERSIHKAN HITUNGAN</button>
+</div>
+<p class="hint">Hitung menggunakan tombol di atas atau keyboard komputer. Tekan TAMBAH KE BELANJA untuk memasukkan hasil angka ke daftar di samping.</p>
+</section>
+<section class="panel">
+<div class="section-title"><h2>🛒 BELANJA</h2><span class="sub" id="count">0 item</span></div>
+<ul id="items"><li class="empty">Belum ada catatan belanja</li></ul>
+<div class="total"><span>TOTAL BELANJA</span><strong id="total">Rp0</strong></div>
+<div class="actions"><button class="print" id="printBtn">🖨 CETAK</button><button class="clear" id="clearList">HAPUS DAFTAR</button></div>
+<p class="hint">Tombol CETAK terpisah. Daftar tidak akan tercetak saat menekan TAMBAH. Pilih printer dan ukuran kertas dari dialog cetak perangkat.</p>
+</section>
+</main>
+<script>
+const screen=document.getElementById('screen'),expr=document.getElementById('expression'),list=document.getElementById('items'),totalEl=document.getElementById('total'),countEl=document.getElementById('count');
+let current='0',expression='',justEvaluated=false,items=[];
+const rupiah=n=>'Rp'+new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(n);
+function show(){screen.textContent=current;expr.textContent=expression}
+function input(v){
+ if(/[0-9]/.test(v[0])||v==='00'||v==='.'){
+  if(justEvaluated){current='0';expression='';justEvaluated=false}
+  if(v==='.' ){if(!current.includes('.'))current+='.'}
+  else current=current==='0'?v:current+v;
+ }else{
+  if(v==='%'){try{current=String(Number(current)/100)}catch{}}
+  else {expression=current+' '+v+' ';current='0';justEvaluated=false}
+ }
+ show();
+}
+function calculate(){
+ if(!expression)return Number(current);
+ const op=expression.trim().slice(-1),a=Number(expression.trim().slice(0,-1).trim()),b=Number(current);
+ let result=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:op==='÷'?(b===0?NaN:a/b):b;
+ if(!Number.isFinite(result)){current='Tidak valid';expression='';show();return null}
+ expression='';current=String(Number(result.toFixed(8)));justEvaluated=true;show();return result;
+}
+function render(){
+ list.innerHTML='';
+ if(!items.length){list.innerHTML='<li class="empty">Belum ada catatan belanja</li>'}
+ items.forEach((it,i)=>{const li=document.createElement('li');li.className='item';const name=document.createElement('span');name.className='item-name';name.textContent=it.name;const price=document.createElement('strong');price.className='item-price';price.textContent=rupiah(it.price);const del=document.createElement('button');del.className='remove';del.textContent='×';del.setAttribute('aria-label','Hapus item');del.onclick=()=>{items.splice(i,1);render()};li.append(name,price,del);list.append(li)});
+ const total=items.reduce((s,x)=>s+x.price,0);totalEl.textContent=rupiah(total);countEl.textContent=items.length+' item';
+}
+function add(){let n=Number(current);if(!Number.isFinite(n)||n<0){alert('Angka belum bisa ditambahkan.');return}if(expression)n=calculate();if(n===null||!Number.isFinite(n))return;if(n===0){alert('Masukkan angka belanja terlebih dahulu.');return}items.push({name:'Belanja '+(items.length+1),price:n});render();current='0';expression='';justEvaluated=false;show()}
+document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.value)input(b.dataset.value);if(b.dataset.action==='clear'){current='0';expression='';justEvaluated=false;show()}if(b.dataset.action==='back'){current=current.length>1?current.slice(0,-1):'0';show()}if(b.dataset.action==='equals')calculate();if(b.dataset.action==='add')add()});
+document.getElementById('clearList').onclick=()=>{if(items.length&&confirm('Hapus semua daftar belanja?')){items=[];render()}};
+document.getElementById('printBtn').onclick=()=>{if(!items.length){alert('Daftar belanja masih kosong.');return}window.print()};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;if(/[0-9.]/.test(k))input(k);else if(k==='+')input('+');else if(k==='-')input('−');else if(k==='*')input('×');else if(k==='/'){e.preventDefault();input('÷')}else if(k==='Enter'||k==='='){e.preventDefault();calculate()}else if(k==='Backspace'){current=current.length>1?current.slice(0,-1):'0';show()}else if(k==='Escape'){current='0';expression='';show()}});
+render();show();
+</script>
+</body></html>
