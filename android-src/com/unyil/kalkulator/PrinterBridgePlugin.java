@@ -9,8 +9,6 @@ import android.content.Context;
 import android.os.Build;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
-import java.util.List;
-import android.printservice.PrintServiceInfo;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -69,18 +67,11 @@ public class PrinterBridgePlugin extends Plugin {
                 result.put("available", false);
                 result.put("serviceCount", 0);
                 result.put("message", "Layanan cetak Android tidak tersedia");
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                List<PrintServiceInfo> services = manager.getPrintServices(PrintManager.ENABLED_SERVICES);
-                int count = services == null ? 0 : services.size();
-                result.put("available", count > 0);
-                result.put("serviceCount", count);
-                result.put("message", count > 0
-                    ? "Layanan cetak aktif. Pilih printer untuk memastikan siap mencetak."
-                    : "Belum ada layanan cetak yang aktif di Android.");
             } else {
+                // Public Android APIs do not reliably enumerate enabled print services.
                 result.put("available", true);
                 result.put("serviceCount", -1);
-                result.put("message", "Periksa layanan printer melalui Pengaturan Android.");
+                result.put("message", "Layanan cetak Android tersedia. Periksa status printer di Pengaturan Cetak.");
             }
             call.resolve(result);
         } catch (Exception e) {
