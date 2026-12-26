@@ -6,6 +6,8 @@ import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.Settings;
 import android.content.Context;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -15,6 +17,46 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "PrinterBridge")
 public class PrinterBridgePlugin extends Plugin {
+    private TextToSpeech textToSpeech;
+    private String pendingSpeech;
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text.trim().isEmpty()) {
+            call.reject("Teks suara kosong");
+            return;
+        }
+        pendingSpeech = text;
+        if (textToSpeech == null) {
+            textToSpeech = new TextToSpeech(getContext(), status -> {
+                if (status == TextToSpeech.SUCCESS) {
+                    textToSpeech.setLanguage(new Locale("id", "ID"));
+                    textToSpeech.setSpeechRate(0.92f);
+                    if (pendingSpeech != null) {
+                        textToSpeech.speak(pendingSpeech, TextToSpeech.QUEUE_FLUSH, null, "unyil-result");
+                        pendingSpeech = null;
+                    }
+                }
+            });
+        } else {
+            textToSpeech.setLanguage(new Locale("id", "ID"));
+            textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "unyil-result");
+        }
+        JSObject result = new JSObject();
+        result.put("queued", true);
+        call.resolve(result);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
+        }
+    }
+
     @PluginMethod
     public void openPrintSettings(PluginCall call) {
         try {
