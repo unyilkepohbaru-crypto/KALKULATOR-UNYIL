@@ -6,8 +6,11 @@ import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.Settings;
 import android.content.Context;
+import android.os.Build;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
+import java.util.List;
+import android.printservice.PrintServiceInfo;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -54,6 +57,34 @@ public class PrinterBridgePlugin extends Plugin {
             textToSpeech.stop();
             textToSpeech.shutdown();
             textToSpeech = null;
+        }
+    }
+
+    @PluginMethod
+    public void getPrinterStatus(PluginCall call) {
+        JSObject result = new JSObject();
+        try {
+            PrintManager manager = (PrintManager) getContext().getSystemService(Context.PRINT_SERVICE);
+            if (manager == null) {
+                result.put("available", false);
+                result.put("serviceCount", 0);
+                result.put("message", "Layanan cetak Android tidak tersedia");
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                List<PrintServiceInfo> services = manager.getPrintServices(PrintManager.ENABLED_SERVICES);
+                int count = services == null ? 0 : services.size();
+                result.put("available", count > 0);
+                result.put("serviceCount", count);
+                result.put("message", count > 0
+                    ? "Layanan cetak aktif. Pilih printer untuk memastikan siap mencetak."
+                    : "Belum ada layanan cetak yang aktif di Android.");
+            } else {
+                result.put("available", true);
+                result.put("serviceCount", -1);
+                result.put("message", "Periksa layanan printer melalui Pengaturan Android.");
+            }
+            call.resolve(result);
+        } catch (Exception e) {
+            call.reject("Tidak dapat memeriksa layanan printer", e);
         }
     }
 
