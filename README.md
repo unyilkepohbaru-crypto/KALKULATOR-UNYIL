@@ -13,3 +13,12 @@ GitHub Actions menjalankan build melalui workflow **Build APK Android**. Buka ta
 ## Catatan printer
 
 Tombol Sambungkan Printer membuka pengaturan cetak Android. Pasang atau aktifkan layanan/driver printer terlebih dahulu. Untuk printer Bluetooth thermal tertentu, mungkin diperlukan aplikasi layanan printer/driver dari produsennya; dukungan bergantung pada model printer.
+
+
+## Versi Web Chrome
+
+Buka aplikasi web melalui GitHub Pages:
+
+https://unyilkepohbaru-crypto.github.io/KALKULATOR-UNYIL/
+
+Versi web memakai halaman kalkulator yang sama dengan aplikasi Android. Di Chrome, pencetakan menggunakan dialog cetak browser; printer harus sudah dipasangkan/ditambahkan pada perangkat. Web dapat dipasang ke layar utama melalui menu Chrome jika browser menawarkan opsi tersebut.
