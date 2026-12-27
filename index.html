@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#123b70"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Kalkulator Unyil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f7;color:#173451;font-family:Arial,system-ui,sans-serif;min-height:100vh;padding:14px}
+.app{max-width:440px;margin:0 auto}.brand{text-align:center;margin:8px 0 14px}.brand h1{margin:0;color:#123b70;font-size:24px}.brand small{color:#6c7d91}
+.calc{background:#fff;border:1px solid #dce5ef;border-radius:22px;padding:15px;box-shadow:0 8px 28px #123b7015}
+.display{height:116px;background:#f3f7fc;border-radius:15px;padding:15px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden;margin-bottom:13px}
+#formula{font-size:17px;color:#74869b;min-height:24px;white-space:nowrap;overflow:hidden}#result{font-size:clamp(34px,10vw,46px);font-weight:700;white-space:nowrap;overflow-x:auto;color:#152f4a}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+button{border:0;border-radius:14px;min-height:65px;background:#edf2f8;color:#183a5c;font-size:24px;font-weight:600;touch-action:manipulation}
+button:active{filter:brightness(.94);transform:scale(.98)}.operator{background:#dceaff;color:#15549a}.equal{background:#1459a5;color:#fff}.utility{background:#ffeded;color:#a33333}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.extras button{min-height:55px;font-size:15px;padding:8px}.pay-btn{width:100%;min-height:54px;margin-top:9px;background:#16804f;color:#fff;font-size:16px}.connect{background:#e1f4eb;color:#146b49}.print{background:#123b70;color:white}
+.printer-picker-label{display:block;margin:12px 2px 6px;font-size:13px;font-weight:700;color:#294968}.extras{grid-template-columns:1fr}.extras #windowsPrinterSelect{width:100%;min-height:48px;border:1px solid #cbd8e6;border-radius:12px;padding:8px;background:#fff;color:#173451;font-size:14px}.status{text-align:center;font-size:12px;font-weight:700;margin:10px 0 0;min-height:34px;padding:9px 10px;border-radius:10px;background:#fff4df;color:#8a5a00}.status.ready{background:#e2f6e9;color:#12643d}.status.off{background:#ffebeb;color:#a12626}
+#receipt{display:none;background:#fff;color:#000;font:14px monospace;width:min(100%,440px);margin:14px auto;padding:16px;border:1px solid #d5dce5;border-radius:12px}.receipt-row{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;align-items:start;gap:6px;margin:7px 0!important}.receipt-no{color:#333}.receipt-formula{overflow-wrap:anywhere}.receipt-value{text-align:right;white-space:nowrap}#receiptLogo{display:none;max-width:110px;max-height:80px;object-fit:contain;margin:0 auto 8px}#receiptShopName{text-align:center;font-size:18px;font-weight:bold;margin:0 0 6px}#previewActions{display:none;max-width:440px;margin:0 auto;gap:10px}#previewActions button{flex:1;min-height:50px;font-size:15px}#backEdit{background:#e6edf5;color:#183a5c}#confirmPrint{background:#123b70;color:white}
+.receipt-settings{margin-top:14px;padding:12px;background:#f7faff;border:1px solid #dce5ef;border-radius:14px}
+.receipt-settings summary{font-weight:700;cursor:pointer;color:#123b70}
+.receipt-settings label{display:block;font-size:13px;margin-top:10px}
+.receipt-settings input{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd7e5;border-radius:8px;font-size:15px}
+.receipt-settings button{width:100%;min-height:46px;margin-top:10px;background:#1459a5;color:white;font-size:14px}
+.payment-modal{display:none;position:fixed;inset:0;background:#10243c99;z-index:99;align-items:center;justify-content:center;padding:18px}.payment-card{width:100%;max-width:360px;background:#fff;border-radius:18px;padding:18px;box-shadow:0 12px 40px #0003}.payment-card h3{margin:0 0 12px;color:#123b70}.payment-card input{width:100%;font-size:28px;text-align:right;padding:14px;border:2px solid #b8cce2;border-radius:12px;margin:8px 0 14px;outline:none}.payment-actions{display:flex;gap:9px}.payment-actions button{flex:1;min-height:48px;font-size:15px}.payment-cancel{background:#e6edf5}.payment-ok{background:#16804f;color:white}
+@media(max-width:380px){body{padding:9px}.calc{padding:11px}.keys{gap:7px}button{min-height:59px}}
+@media print{body{background:#fff;padding:0}.app,#previewActions{display:none!important}#receipt{display:block!important;width:100%;max-width:none;margin:0;border:0;border-radius:0;color:#000;font:14px monospace;width:100%;padding:8px}#receipt h2{text-align:center;font-size:17px;margin:0 0 5px}#receipt .center{text-align:center}#receipt .line{border-top:1px dashed #000;margin:8px 0}#receipt .entry{display:flex;justify-content:space-between;gap:8px;margin:5px 0}#receipt .grand{font-weight:bold;font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="brand"><h1>🧮 KALKULATOR UNYIL</h1><small>Kalkulator digital</small></div>
+ <section class="calc">
+  <div class="display"><div id="formula"></div><div id="result" aria-live="polite">0</div></div>
+  <div class="keys">
+   <button class="utility" data-act="clear">AC</button><button class="utility" data-act="back">⌫</button><button class="operator" data-val="%">%</button><button class="operator" data-val="÷">÷</button>
+   <button data-val="7">7</button><button data-val="8">8</button><button data-val="9">9</button><button class="operator" data-val="×">×</button>
+   <button data-val="4">4</button><button data-val="5">5</button><button data-val="6">6</button><button class="operator" data-val="−">−</button>
+   <button data-val="1">1</button><button data-val="2">2</button><button data-val="3">3</button><button class="operator" data-val="+">+</button>
+   <button data-val="0">0</button><button data-val="00">00</button><button data-val="000">000</button><button data-val=".">.</button>
+   <button class="equal" data-act="equals" style="grid-column:1/-1;min-height:56px">=</button>
+  </div>
+  <div class="extras">
+   <button class="connect" id="connectBtn">🔗 CARI PRINTER DI PC</button><label class="printer-picker-label" for="windowsPrinterSelect">Printer terdeteksi di komputer</label><select id="windowsPrinterSelect"><option value="">Belum memuat daftar printer</option></select>
+   <button class="print" id="printBtn">🖨 CETAK STRUK</button>
+  </div>
+  <button class="pay-btn" id="payBtn" type="button">💵 BAYAR / MASUKKAN UANG PEMBELI</button>
+  <div class="status off" id="status">● MEMERIKSA PRINTER…</div>
+  <details class="receipt-settings">
+   <summary>⚙️ Pengaturan logo & nama toko di struk</summary>
+   <label>Nama toko<input id="shopName" type="text" maxlength="60" placeholder="Nama toko Anda"></label>
+   <label>Ukuran kertas printer
+    <select id="paperSize"><option value="auto">Ikuti ukuran printer (otomatis)</option><option value="58">Thermal 58 mm</option><option value="80">Thermal 80 mm</option><option value="A4">A4</option><option value="A5">A5</option></select>
+   </label>
+   <label>Logo toko<input id="shopLogo" type="file" accept="image/*"></label>
+   <img id="logoPreview" alt="Pratinjau logo" style="display:none;max-width:110px;max-height:80px;object-fit:contain;margin:8px auto">
+   <label>Ucapan bawah struk<input id="shopThanks" type="text" maxlength="100" value="Terima kasih sudah berbelanja"></label>
+   <button type="button" id="saveReceiptSettings">SIMPAN PENGATURAN STRUK</button>
+  </details>
+ </section>
+</div>
+<section id="receipt">
+ <img id="receiptLogo" alt="Logo toko"><div id="receiptShopName">Nama Toko</div><div class="center" id="receiptDate"></div><div class="center" style="font-weight:bold;font-size:17px;margin-top:6px">STRUK BELANJA</div>
+ <div class="line"></div>
+ <div id="receiptRows"></div><div class="line"></div>
+ <div class="entry grand"><span>TOTAL BELANJA</span><span id="receiptTotal"></span></div>
+ <div class="entry"><span>UANG DITERIMA</span><strong id="receiptPaid">-</strong></div>
+ <div class="entry grand"><span id="changeLabel">KEMBALIAN</span><strong id="receiptChange">-</strong></div>
+ <div class="line"></div><div class="center" id="receiptThanks">Terima kasih sudah berbelanja</div>
+</section>
+<div id="previewActions"><button id="backEdit" type="button">KEMBALI</button><button id="confirmPrint" type="button">🖨 CETAK SEKARANG</button></div>
+<div class="payment-modal" id="paymentModal"><div class="payment-card"><h3>UANG PEMBELI</h3><label for="paymentAmount">Masukkan nominal uang</label><input id="paymentAmount" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"><div class="payment-actions"><button class="payment-cancel" id="cancelPayment" type="button">BATAL</button><button class="payment-ok" id="confirmPayment" type="button">LANJUT</button></div></div></div>
+<script>
+const resultEl=document.getElementById('result'),formulaEl=document.getElementById('formula'),statusEl=document.getElementById('status');
+let current='0',stored=null,operator=null,waiting=false,history=[],lastResult=0,paidAmount=null;
+const fmt=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:8}).format(n);
+let audioCtx=null;
+function beep(freq=880,duration=55,volume=0.035){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+duration/1000);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration/1000)}catch(e){}}
+function terbilang(n){if(!Number.isFinite(n))return 'tidak valid';const satu=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];function kecil(x){if(x<12)return satu[x];if(x<20)return kecil(x-10)+' belas';if(x<100)return kecil(Math.floor(x/10))+' puluh'+(x%10?' '+kecil(x%10):'');if(x<200)return 'seratus'+(x>100?' '+kecil(x-100):'');if(x<1000)return kecil(Math.floor(x/100))+' ratus'+(x%100?' '+kecil(x%100):'');if(x<2000)return 'seribu'+(x>1000?' '+kecil(x-1000):'');if(x<1000000)return kecil(Math.floor(x/1000))+' ribu'+(x%1000?' '+kecil(x%1000):'');if(x<1000000000)return kecil(Math.floor(x/1000000))+' juta'+(x%1000000?' '+kecil(x%1000000):'');if(x<1000000000000)return kecil(Math.floor(x/1000000000))+' miliar'+(x%1000000000?' '+kecil(x%1000000000):'');return String(x)}const sign=n<0?'minus ':'';const v=Math.round(Math.abs(n));return sign+kecil(v)}
+async function speakResult(value){const message='Total belanja '+terbilang(value)+' rupiah.';const p=await nativePlugin();if(p?.speak){try{await p.speak({text:message});return}catch(e){}}if('speechSynthesis'in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='id-ID';u.rate=0.92;window.speechSynthesis.speak(u)}}
+async function speakPayment(total,paid){const change=paid-total;const message='Uang diterima '+terbilang(paid)+' rupiah. '+(change>=0?'Kembalian '+terbilang(change)+' rupiah.':'Uang masih kurang '+terbilang(Math.abs(change))+' rupiah.');const p=await nativePlugin();if(p?.speak){try{await p.speak({text:message});return}catch(e){}}if('speechSynthesis'in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='id-ID';u.rate=0.92;window.speechSynthesis.speak(u)}}
+function show(){resultEl.textContent=current;formulaEl.textContent=stored!==null&&operator?fmt(stored)+' '+operator:''}
+function startFreshReceiptIfPaid(){if(paidAmount!==null){current='0';stored=null;operator=null;waiting=false;history=[];lastResult=0;paidAmount=null;show();}}
+function digit(v){startFreshReceiptIfPaid();beep(740,45,0.025);if(waiting){current=v==='.'?'0.':v;waiting=false}else if(v==='.' ){if(!current.includes('.'))current+='.'}else current=current==='0'?v:current+v;show()}
+function choose(op){startFreshReceiptIfPaid();beep(520,55,0.025);if(current==='Error')return;if(stored!==null&&!waiting)equals(false);else if(stored===null){const last=history[history.length-1];const isPreviousSubtotal=last&&last.kind==='result'&&Number(last.value)===Number(current);if(!isPreviousSubtotal)history.push({kind:'amount',value:Number(current)})}stored=Number(current);operator=op;waiting=true;show()}
+function equals(record=true){beep(1040,130,0.045);if(stored===null||!operator)return Number(current);const a=stored,b=Number(current);let r=operator==='+'?a+b:operator==='−'?a-b:operator==='×'?a*b:operator==='÷'?(b===0?NaN:a/b):a*(b/100);if(!Number.isFinite(r)){current='Error';stored=null;operator=null;show();return null}const line=fmt(a)+' '+operator+' '+fmt(b)+' = '+fmt(r);current=String(Number(r.toFixed(8)));lastResult=r;history.push({kind:'amount',value:b});history.push({kind:'result',value:r,operator});stored=null;operator=null;waiting=true;show();if(record)speakResult(r);return r}
+function clear(){current='0';stored=null;operator=null;waiting=false;history=[];lastResult=0;paidAmount=null;show()}
+document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.val!==undefined){const v=b.dataset.val;if(['+','−','×','÷','%'].includes(v))choose(v);else digit(v)}if(b.dataset.act==='clear'){beep(390,65,0.025);clear()}if(b.dataset.act==='back'){beep(600,40,0.02);current=current.length>1?current.slice(0,-1):'0';show()}if(b.dataset.act==='equals')equals()});
+window.addEventListener('keydown',e=>{
+ const target=e.target;
+ const code=e.code||'';
+ const key=e.key||'';
+ const legacy=e.keyCode||e.which||0;
+ // Handle numpad first, even if focus is inside a form field.
+ let value='';
+ if(/^Numpad[0-9]$/.test(code)) value=code.slice(-1);
+ else if(code==='NumpadDecimal') value='.';
+ else if(legacy>=96&&legacy<=105) value=String(legacy-96);
+ else if(legacy===110) value='.';
+ if(/^[0-9.]$/.test(value)){
+   if(target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && target.id==='paymentAmount') return;
+   e.preventDefault();e.stopPropagation();digit(value);return;
+ }
+ const numpadOps={NumpadAdd:'+',NumpadSubtract:'−',NumpadMultiply:'×',NumpadDivide:'÷'};
+ const op=numpadOps[code] || ({107:'+',109:'−',106:'×',111:'÷'}[legacy]);
+ if(op){e.preventDefault();e.stopPropagation();choose(op);return}
+ if(code==='NumpadEnter'){e.preventDefault();e.stopPropagation();equals();return}
+ // Keep ordinary typing behavior in text and payment fields.
+ if(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+ if(/^[0-9.]$/.test(key)){e.preventDefault();digit(key);return}
+ const operators={'+':'+','-':'−','*':'×','/':'÷'};
+ const normalOp=operators[key];
+ if(normalOp){e.preventDefault();choose(normalOp);return}
+ if(key==='Enter'||key==='='){e.preventDefault();equals();return}
+ if(key==='Backspace'||legacy===8){e.preventDefault();startFreshReceiptIfPaid();beep(600,40,0.02);current=current.length>1?current.slice(0,-1):'0';show();return}
+ if(key==='Escape'||legacy===27){e.preventDefault();beep(390,65,0.025);clear()}
+},true);
+async function nativePlugin(){return window.Capacitor?.Plugins?.PrinterBridge||null}
+function setPrinterStatus(message,ready){statusEl.textContent='● '+message;statusEl.className='status '+(ready?'ready':'off')}
+const printerSelect=document.getElementById('windowsPrinterSelect');
+async function windowsBridge(path,options={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),3500);try{const response=await fetch('http://127.0.0.1:32145'+path,{...options,signal:controller.signal,mode:'cors',cache:'no-store'});if(!response.ok)throw new Error('Layanan printer menjawab HTTP '+response.status);return await response.json()}finally{clearTimeout(timer)}}
+async function refreshWindowsPrinters(){try{const data=await windowsBridge('/printers');let list=data.printers??data; if(!Array.isArray(list))list=list?[list]:[];const selected=data.defaultPrinter||data.default||'';printerSelect.innerHTML='';if(!list.length){printerSelect.add(new Option('Tidak ada printer terdeteksi',''));setPrinterStatus('TIDAK ADA PRINTER TERDETEKSI DI WINDOWS',false);return}printerSelect.add(new Option('Pilih printer ('+list.length+' terdeteksi)',''));list.forEach(item=>{const name=typeof item==='string'?item:(item.name||item.Name||'');if(name)printerSelect.add(new Option(name,name))});if(selected)printerSelect.value=selected;setPrinterStatus(list.length+' PRINTER TERDETEKSI DI WINDOWS',true);return true}catch(e){printerSelect.innerHTML='';printerSelect.add(new Option('Jalankan penghubung printer Windows dahulu',''));setPrinterStatus('PENGHUBUNG WINDOWS BELUM AKTIF — JALANKAN START-PRINTER-BRIDGE.PS1',false);return false}}
+async function refreshPrinterStatus(){const p=await nativePlugin();if(p?.getPrinterStatus){try{const s=await p.getPrinterStatus();setPrinterStatus(s.message||'Status printer belum diketahui',!!s.available);return}catch(e){setPrinterStatus('GAGAL MEMERIKSA LAYANAN PRINTER',false);return}}await refreshWindowsPrinters()}
+document.getElementById('connectBtn').onclick=async()=>{const p=await nativePlugin();if(p?.openPrintSettings){try{await p.openPrintSettings();setPrinterStatus('BUKA PENGATURAN PRINTER ANDROID',false);setTimeout(refreshPrinterStatus,1800)}catch(e){setPrinterStatus('PENGATURAN PRINTER TIDAK DAPAT DIBUKA',false)}}else{setPrinterStatus('MENCARI PRINTER YANG TERPASANG DI WINDOWS…',false);const ok=await refreshWindowsPrinters();if(!ok)alert('Daftar printer Windows belum dapat dibaca. Pastikan penghubung printer Windows sudah dijalankan dan jendela PowerShell tetap terbuka.')}};
+printerSelect.addEventListener('change',async()=>{const name=printerSelect.value;if(!name)return;try{await windowsBridge('/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});setPrinterStatus('PRINTER AKTIF: '+name,true)}catch(e){setPrinterStatus('GAGAL MEMILIH PRINTER. PERIKSA PENGHUBUNG WINDOWS.',false);alert('Tidak dapat memilih printer. Pastikan penghubung Windows berjalan.')}});
+
+function getReceiptSettings(){try{return JSON.parse(localStorage.getItem('kalkulatorUnyilReceiptSettings')||'{}')}catch(e){return {}}}
+function applyReceiptSettings(){const x=getReceiptSettings();document.getElementById('shopName').value=x.name||'';document.getElementById('shopThanks').value=x.thanks||'Terima kasih sudah berbelanja';document.getElementById('paperSize').value=x.paperSize||'auto';document.getElementById('receiptShopName').textContent=x.name||'Nama Toko';document.getElementById('receiptThanks').textContent=x.thanks||'Terima kasih sudah berbelanja';const img=document.getElementById('receiptLogo'),prev=document.getElementById('logoPreview');if(x.logo){img.src=x.logo;img.style.display='block';prev.src=x.logo;prev.style.display='block'}else{img.removeAttribute('src');img.style.display='none';prev.style.display='none'}}
+document.getElementById('shopLogo').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>2*1024*1024){alert('Ukuran logo maksimal 2 MB.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const x=getReceiptSettings();x.logo=reader.result;localStorage.setItem('kalkulatorUnyilReceiptSettings',JSON.stringify(x));applyReceiptSettings()};reader.readAsDataURL(file)});
+document.getElementById('saveReceiptSettings').onclick=()=>{const x=getReceiptSettings();x.name=document.getElementById('shopName').value.trim();x.thanks=document.getElementById('shopThanks').value.trim()||'Terima kasih sudah berbelanja';x.paperSize=document.getElementById('paperSize').value;localStorage.setItem('kalkulatorUnyilReceiptSettings',JSON.stringify(x));applyReceiptSettings();statusEl.textContent='Pengaturan struk berhasil disimpan.'};
+let pendingPaymentTotal=null;
+document.getElementById('payBtn').onclick=()=>{const total=history.filter(x=>x.kind==='result').slice(-1)[0]?.value ?? Number(current);if(!Number.isFinite(total)||total<0){alert('Hitung total belanja terlebih dahulu.');return}pendingPaymentTotal=total;const field=document.getElementById('paymentAmount');field.value=paidAmount===null?'':String(paidAmount);document.getElementById('paymentModal').style.display='flex';setTimeout(()=>field.focus(),120)};
+document.getElementById('cancelPayment').onclick=()=>{document.getElementById('paymentModal').style.display='none'};
+document.getElementById('confirmPayment').onclick=()=>{const raw=document.getElementById('paymentAmount').value.trim();if(!raw||!/^[0-9]+$/.test(raw)){alert('Masukkan nominal angka saja.');document.getElementById('paymentAmount').focus();return}const amount=Number(raw);if(!Number.isSafeInteger(amount)){alert('Nominal terlalu besar.');return}paidAmount=amount;document.getElementById('paymentModal').style.display='none';beep(880,90,0.04);statusEl.textContent='Uang pembeli Rp '+fmt(paidAmount)+' — '+(paidAmount>=pendingPaymentTotal?'kembalian Rp '+fmt(paidAmount-pendingPaymentTotal):'uang kurang Rp '+fmt(pendingPaymentTotal-paidAmount));speakPayment(pendingPaymentTotal,paidAmount)};
+document.getElementById('paymentAmount').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'')});
+document.getElementById('paymentAmount').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('confirmPayment').click();if(e.key==='Escape')document.getElementById('cancelPayment').click()});
+function buildReceiptPreview(){document.getElementById('receiptDate').textContent=new Date().toLocaleString('id-ID');const rows=document.getElementById('receiptRows');rows.innerHTML='';const lastResultIndex=history.map((x,i)=>x.kind==='result'?i:-1).filter(i=>i>=0).slice(-1)[0];const receiptItems=history.map((x,i)=>({...x,_i:i})).filter(x=>x.kind==='amount'||(x.kind==='result'&&x._i===lastResultIndex));receiptItems.forEach((x,i)=>{const d=document.createElement('div');d.className='entry receipt-row';const no=document.createElement('span');no.className='receipt-no';no.textContent=String(i+1).padStart(2,'0')+'.';const label=document.createElement('span');label.className='receipt-formula';label.textContent=x.kind==='result'?'(=)':'';const val=document.createElement('strong');val.className='receipt-value';val.textContent='Rp '+fmt(x.value);d.append(no,label,val);rows.append(d)});const final=history.filter(x=>x.kind==='result').slice(-1)[0]?.value??history.filter(x=>x.kind==='amount').slice(-1)[0]?.value??Number(current);document.getElementById('receiptTotal').textContent='Rp '+fmt(final);document.getElementById('receiptPaid').textContent=paidAmount===null?'-':'Rp '+fmt(paidAmount);const diff=paidAmount===null?null:paidAmount-final;document.getElementById('changeLabel').textContent=diff===null?'KEMBALIAN':diff>=0?'KEMBALIAN':'UANG KURANG';document.getElementById('receiptChange').textContent=diff===null?'-':'Rp '+fmt(Math.abs(diff));applyReceiptSettings();document.getElementById('receipt').style.display='block';document.getElementById('previewActions').style.display='flex';document.querySelector('.app').style.display='none';window.scrollTo(0,0)} document.getElementById('printBtn').onclick=()=>{if(!history.length){const v=Number(current);if(!Number.isFinite(v)||v===0){alert('Belum ada barang atau hasil perhitungan untuk dicetak.');return}history.push({kind:'amount',value:v})}buildReceiptPreview()};
+document.getElementById('backEdit').onclick=()=>{document.getElementById('receipt').style.display='none';document.getElementById('previewActions').style.display='none';document.querySelector('.app').style.display='block'};
+document.getElementById('confirmPrint').onclick=()=>{const size=document.getElementById('paperSize').value;let style=document.getElementById('dynamicPrintPage');if(!style){style=document.createElement('style');style.id='dynamicPrintPage';document.head.appendChild(style)}const pages={ '58':'@page{size:58mm auto;margin:0}#receipt{width:54mm!important;padding:2mm!important;font-size:10px!important}', '80':'@page{size:80mm auto;margin:0}#receipt{width:76mm!important;padding:2mm!important;font-size:11px!important}', 'A4':'@page{size:A4;margin:10mm}#receipt{width:100%!important;padding:0!important}', 'A5':'@page{size:A5;margin:8mm}#receipt{width:100%!important;padding:0!important}' };style.textContent=pages[size]||'@page{size:auto;margin:default}#receipt{width:100%!important;padding:8px!important}';const p=window.Capacitor?.Plugins?.PrinterBridge;if(p?.printReceipt){Promise.resolve(p.printReceipt()).then(()=>setPrinterStatus('DIALOG CETAK DIBUKA — PERIKSA UKURAN KERTAS PRINTER',false)).catch(e=>setPrinterStatus('GAGAL MEMBUKA CETAK: '+(e.message||e),false))}else{window.print()}};
+applyReceiptSettings();
+show();
+refreshPrinterStatus();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrinterStatus()});
+window.addEventListener('focus',refreshPrinterStatus);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+</script>
+</body></html>
